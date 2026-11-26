@@ -11,7 +11,7 @@
     copyBtn.addEventListener("click", function () {
       var email = copyBtn.getAttribute("data-copy-email");
       var done = function () {
-        label.textContent = "Copied to clipboard";
+        label.textContent = "Copied!";
         if (status) status.textContent = email + " copied";
         setTimeout(function () { label.innerHTML = original; if (status) status.textContent = ""; }, 2400);
       };
