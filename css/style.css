@@ -1,0 +1,1869 @@
+/* ============================================
+   Aaron Howard — Portfolio
+   Hero section
+   Styling reference: hanza-template.framer.website
+   ============================================ */
+
+:root {
+  --font-sans: "Zalando Sans", "Zalando Sans Placeholder", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --c-bg: #0a0a0b;
+  --c-black: #121212;
+  --c-white: #ffffff;
+  --c-muted: rgba(255, 255, 255, 0.6);
+  --c-faint: rgba(255, 255, 255, 0.35);
+  --c-orange: #ff6044;
+  --c-line: rgba(255, 255, 255, 0.14);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nav-h: 96px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--c-bg);
+  scroll-behavior: auto; /* Lenis handles smooth scroll */
+}
+
+html.lenis, html.lenis body { height: auto; }
+html.lenis.lenis-smooth { scroll-behavior: auto; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-white);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+ul { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; text-decoration: none; }
+h1, h6, p { margin: 0; }
+
+/* ---------- Reveal-on-load / scroll animation ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(6px);
+  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out), filter 0.9s var(--ease-out);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+.hero-title-line {
+  display: block;
+  overflow: hidden;
+}
+
+.hero-title-line span.char-inner {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(100%) rotate(2deg);
+  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  transition-delay: var(--char-delay, 0s);
+}
+
+.hero-title-line.is-visible span.char-inner {
+  opacity: 1;
+  transform: translateY(0) rotate(0deg);
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--c-black);
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.hero-bg-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  will-change: transform;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10,10,11,0.5) 0%, rgba(10,10,11,0.05) 24%, rgba(10,10,11,0.05) 50%, rgba(10,10,11,0.55) 100%),
+    linear-gradient(90deg, rgba(10,10,11,0.25) 0%, rgba(10,10,11,0) 28%, rgba(10,10,11,0) 72%, rgba(10,10,11,0.25) 100%);
+}
+
+/* Film grain — animated noise texture over the video, generated with an
+   SVG feTurbulence filter (no image asset needed). Sits above the video +
+   gradient but below the nav/content layer, so text stays crisp. */
+
+.hero-grain {
+  position: absolute;
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+  opacity: 0.65;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  animation: grain-shift 0.9s steps(6) infinite;
+}
+
+@keyframes grain-shift {
+  0%   { transform: translate(0%, 0%); }
+  16%  { transform: translate(-6%, 9%); }
+  33%  { transform: translate(8%, -4%); }
+  50%  { transform: translate(-4%, -9%); }
+  66%  { transform: translate(9%, 6%); }
+  83%  { transform: translate(-9%, -3%); }
+  100% { transform: translate(0%, 0%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-grain { animation: none; }
+}
+
+/* ---------- Nav ---------- */
+
+.hero-nav {
+  position: relative;
+  z-index: 2;
+  height: var(--nav-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 clamp(20px, 4vw, 56px);
+}
+
+.nav-cluster { display: flex; align-items: center; gap: 14px; }
+.nav-left { justify-self: start; }
+.nav-center { justify-self: center; flex-direction: row; gap: 10px; }
+
+.nav-mark {
+  /* Hidden at the width .toc-nav is visible at -- the Home/About/Skills
+     links now sit top-left in this exact spot instead (see .toc-nav),
+     per Aaron's request to swap the wordmark for the nav there. Only
+     shown again below 980px, where .toc-nav hides itself (see the
+     Responsive section), so mobile isn't left with an empty top-left
+     corner and no branding/nav at all. */
+  display: none;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: -0.5px;
+  text-transform: uppercase;
+  color: var(--c-white);
+  white-space: nowrap;
+}
+
+.nav-clock {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--c-white);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-clock-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--c-faint);
+  letter-spacing: 0.2px;
+}
+
+/* Nav CTA: the actual "CTA Action Button" component (Framer internal
+   name framer-s4HtX, export Kmj47tIFX, displayName "CTA Action Button")
+   — found live on aaronh.framer.ai under the "About Us" section (visible
+   text "Action Button", a `tel:` link), and this time extracted from the
+   component's raw, un-minified-by-a-summarizer JS source straight out of
+   Aaron's HAR capture (Button reference/aaronh.framer.ai.har, network
+   entry for framerusercontent.com/modules/.../Kmj47tIFX.js — the exact
+   module the first ask in this thread linked to, it turns out). Every
+   value below is copied from that source, not estimated:
+     rest ("Variant 1" / .framer-xpmrtn):
+       .framer-s4HtX.framer-xpmrtn { height:52px; gap:16px;
+         padding:6px 6px 6px 12px; width:min-content; }
+       label (.framer-j0zyzz): visible, in normal flow.
+       badge (.framer-1bin0z0): width:39px; height:40px;
+         border-radius:137px (i.e. fully round regardless of size).
+       icon (.framer-4soql8, the arrow svg): 14x14.
+     hover ("Variant 2" / .framer-v-1mhb4xq):
+       pill: padding:6px; width:151px (fixed px baked in for the
+         component's own default text — not reusable as-is for
+         different label text, see note below).
+       label: position:absolute; left:-102px; top:50% (pushed off-
+         canvas and clipped by the pill's own overflow — same magic-
+         number caveat).
+       badge: flex:1 0 0px; width:1px (i.e. flex-grows to fill all the
+         space the label vacated).
+       icon: rotates -45deg, grows to 18x18 (source actually swaps in a
+         second, larger SVG rather than CSS-scaling the first one; a
+         `transform: scale()` on the same icon reads identically here).
+     The white pill background never changes color between variants —
+     what reads as "the button turns solid black" on hover is really
+     just the already-black badge growing via flex to fill nearly the
+     whole pill, leaving a thin white ring showing at the padding edge.
+     transition: {bounce:.2, delay:0, duration:.6, type:"spring"} on the
+     whole component — approximated with a 0.6s back-out cubic-bezier
+     (more overshoot than the gentler bounce:.05 used on the separate
+     "Primary Button" elsewhere in this HAR).
+     colors/type, also copied verbatim: label color rgb(0,153,255)
+     (genuinely blue on this component — unlike "Primary Button", this
+     one really does use the link-blue as its own text color), font
+     "Clash Grotesk" weight 600 (loaded via Fontshare, not on Google
+     Fonts), badge rgb(0,0,0), icon fill rgb(255,255,255).
+
+   Reusability note: the component's own hover state hardcodes a fixed
+   151px pill width and a -102px label offset, both tuned by Framer at
+   design time for that exact instance's text ("Action Button") — those
+   numbers don't generalize to "Get In Touch" or any future label edit.
+   Framer can get away with it because it's re-measuring text on canvas;
+   plain CSS can't. So instead of copying the magic numbers, this reuses
+   a technique already proven on this exact site before this button was
+   ever touched this session (recovered from the version history noted
+   below): let `.nav-cta-label`'s own `max-width` collapse to 0 on hover
+   (rather than jumping to a hardcoded absolute position) while
+   `.nav-cta-arrow` gets `flex-grow` — CSS naturally reflows the badge
+   into whatever space the label frees up, for any label length, with no
+   magic numbers and no JS. Net result reproduces the same visual effect
+   (label vanishes, badge grows to fill the pill) the source achieves a
+   more brittle way. */
+
+.nav-cta {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 6px 6px 6px 12px;
+  border-radius: 0;
+  background: rgb(255, 255, 255);
+  box-shadow:
+    0px 0.62px 0.62px -0.75px rgba(196, 196, 196, 0.22),
+    0px 1.7px 1.7px -1.5px rgba(196, 196, 196, 0.21),
+    0px 3.72px 3.72px -2.25px rgba(196, 196, 196, 0.2),
+    0px 8.26px 8.26px -3px rgba(196, 196, 196, 0.17),
+    0px 21px 21px -3.75px rgba(196, 196, 196, 0.08);
+  overflow: hidden;
+  transition: box-shadow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), padding 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-cta-label {
+  display: inline-block;
+  max-width: 220px;
+  margin-right: 16px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: -0.1px;
+  color: rgb(0, 0, 0);
+  transition: max-width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), margin-right 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-cta-arrow {
+  width: 39px;
+  height: 40px;
+  flex: 0 0 39px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0, 0, 0);
+  box-shadow:
+    0px 0.66px 0.4px -0.58px rgba(0, 0, 0, 0.22),
+    0px 2.52px 1.51px -1.17px rgba(0, 0, 0, 0.25),
+    0px 11px 6.6px -1.75px rgba(0, 0, 0, 0.39);
+  color: rgb(255, 255, 255);
+  transition: flex-grow 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), flex-basis 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-cta-arrow svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nav-cta:hover,
+.nav-cta:focus-visible {
+  box-shadow: none;
+  /* Rest-state padding is asymmetric (12px left to give the label room,
+     6px everywhere else). Once the label is gone the badge should fill an
+     evenly-padded pill, not sit 6px closer to the right edge than the
+     left — matching the source component's own hover padding (6px all
+     round) instead of leaving the rest-state left padding in place. */
+  padding: 6px;
+}
+
+.nav-cta:hover .nav-cta-arrow,
+.nav-cta:focus-visible .nav-cta-arrow {
+  flex: 1 1 39px;
+}
+
+.nav-cta:hover .nav-cta-arrow svg,
+.nav-cta:focus-visible .nav-cta-arrow svg {
+  transform: rotate(-45deg) scale(1.2857);
+}
+
+.nav-cta:hover .nav-cta-label,
+.nav-cta:focus-visible .nav-cta-label {
+  max-width: 0;
+  margin-right: 0;
+  opacity: 0;
+}
+
+/* ---------- Side "Table of Contents" nav ---------- */
+/* Replaces the old top-left hamburger (`.menu-btn`, removed -- it never
+   opened anything). Straight port of the "Table of Contents" component
+   found live on aaronh.framer.ai's second ("About Us") section: a small
+   vertical stack of dash + label rows. Unlike the nav bar above, this sits
+   outside .hero and is position: fixed, so it's on screen for the whole
+   page rather than scrolling away with the hero.
+
+   The Button-reference HAR (Button reference/aaronh.framer.ai.har) predates
+   this component being added to that site, so it wasn't there to read
+   verbatim the way the CTA button above was. Pulled instead by live
+   DOM/computed-style inspection of the rendered component (same method
+   used for the hanza hero reference) -- values below are read directly off
+   the rendered page, not estimated:
+     rest (every link): dash 12x3px, border-radius 2px, rgb(69,69,69);
+       label rgb(102,102,102), "Geist Mono" 14px/400, -0.28px letter-
+       spacing, uppercase. Row height 22px.
+     hover: the hovered link's own dash grows to 24px and lightens to
+       rgb(160,160,160); its label brightens to rgb(237,237,237). Its
+       immediate neighbor (one row up AND one row down) widens to 18px but
+       keeps the rest-state color -- a taper, not a binary on/off. Every
+       other link is untouched. Color is otherwise binary (no in-between
+       fade) -- only width tapers with distance.
+     Framer drives this with a per-link Variant-swap state machine, keyed
+     to that exact 5-link instance. Reproduced here instead with a
+     `data-toc-distance` attribute (0 / 1 / far) that initTocNav() in
+     js/main.js sets on hover/focus of each link -- same visual result,
+     but works for any number of links without new CSS per link.
+
+     One deliberate departure from the source: on aaronh.framer.ai this
+     component sits inline in its own dedicated whitespace, so it never had
+     to survive being layered over other content. Pinned as a permanent
+     viewport overlay here, it inevitably passes over section content that
+     shares roughly the same left inset and vertical band (`.about`'s own
+     left padding is the same clamp() as this) -- confirmed by screenshot
+     during verification, where it sat directly on top of the About
+     section's body copy. A first pass added a frosted backdrop chip
+     behind the nav to guarantee legibility there; Aaron asked for that
+     removed (see below) in favor of the plain dash/label look matching
+     the source, so the nav can still land on top of section text at some
+     scroll positions -- an accepted tradeoff, not an oversight. */
+
+/* Moved from a vertically-centered left rail to sit top-left, in the
+   nav bar's own row (same horizontal inset as .hero-nav's padding,
+   vertically centered in --nav-h) -- in place of the "AARON HOWARD"
+   .nav-mark wordmark, which is now hidden at this width (see .nav-mark
+   below) since this nav sits where it used to be. Still position:fixed
+   so it stays on screen for the whole page, not just the hero -- only
+   the axis changed, row instead of column, so the same per-link
+   data-toc-distance taper hover from initTocNav() just tapers left/
+   right neighbors now instead of up/down ones. */
+.toc-nav {
+  position: fixed;
+  left: clamp(20px, 4vw, 56px);
+  top: calc(var(--nav-h) / 2);
+  transform: translateY(-50%);
+  z-index: 50;
+  display: flex;
+  flex-direction: row;
+  gap: 32px;
+}
+
+.toc-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  text-decoration: none;
+}
+
+.toc-dash {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(69, 69, 69);
+  transition: width 0.35s var(--ease-out), background-color 0.35s var(--ease-out);
+}
+
+.toc-label {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.28px;
+  text-transform: uppercase;
+  color: rgb(102, 102, 102);
+  white-space: nowrap;
+  transition: color 0.35s var(--ease-out);
+}
+
+.toc-link[data-toc-distance="0"] .toc-dash { width: 24px; background: rgb(160, 160, 160); }
+.toc-link[data-toc-distance="0"] .toc-label { color: rgb(237, 237, 237); }
+.toc-link[data-toc-distance="1"] .toc-dash { width: 18px; }
+
+/* ---------- Content ---------- */
+
+.hero-content {
+  /* `position: relative` alone (no explicit z-index) keeps this painted
+     above the absolutely-positioned .hero-bg-wrap without giving it its
+     own stacking context — .hero-title's mix-blend-mode below needs to
+     see the video as its backdrop, and an explicit z-index here would
+     wall it off into its own isolated compositing group first. */
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(28px, 4vw, 56px);
+  padding-top: clamp(40px, 8vh, 96px);
+  gap: clamp(8px, 1.5vh, 20px);
+}
+
+/* 3-column system: column 1 stays empty; the excerpt sits in column 2,
+   the skills list in column 3, and the name spans columns 2–3. */
+
+.hero-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  column-gap: clamp(16px, 3vw, 40px);
+}
+
+.hero-excerpt {
+  grid-column: 2 / 3;
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: clamp(40px, 7vh, 80px);
+  max-width: 19ch;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.32px;
+  text-transform: uppercase;
+}
+
+.excerpt-strong { color: var(--c-white); }
+.excerpt-muted { color: var(--c-white); } /* whole excerpt one opacity */
+.excerpt-strong::after { content: " "; }
+
+/* Skills: one row of four across the right two-thirds (cols 2–3),
+   same span as the name below. (The excerpt paragraph was removed.) */
+.hero-skills {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  align-self: end;
+  margin-bottom: clamp(40px, 7vh, 80px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(16px, 3vw, 40px);
+  row-gap: 6px;
+  text-align: left;
+}
+
+.hero-skills li {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.skill-index {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--c-faint);
+  letter-spacing: -0.2px;
+}
+
+.hero-skills h6 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.32px;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+
+/* ---------- Big title ---------- */
+
+.hero-title {
+  /* Spans cols 2–3 (2/3 of the frame, right-aligned); fitHeroTitle()
+     scales the text to fill that width exactly. */
+  grid-column: 2 / 4;
+  grid-row: 2;
+  width: 100%;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--c-white);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  /* Fallback size before JS measures and fits it to the column width exactly */
+  font-size: clamp(2.6rem, 8.4vw, 7.5rem);
+  margin: 0;
+  /* The font's line box reserves descender space below the visible glyphs
+     even for all-caps text with no real descenders — this pulls that dead
+     space back out so the letters sit right against what follows. */
+  margin-bottom: -0.12em;
+
+  /* A little transparent, and blended against the hero video so the
+     glyphs constantly pick up (an inverted read of) whatever color is
+     playing behind them — relies on .hero-content above having no
+     z-index of its own, so this can actually reach the video as its
+     backdrop instead of just blending with other hero-content siblings. */
+  opacity: 0.85;
+  mix-blend-mode: difference;
+}
+
+/* ---------- Bottom row ---------- */
+
+.hero-bottom-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.scroll-cue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--c-muted);
+}
+
+.scroll-line {
+  width: 1px;
+  height: 34px;
+  background: var(--c-line);
+  position: relative;
+  overflow: hidden;
+}
+
+.scroll-line::after {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--c-white);
+  animation: scrollLine 2.4s ease-in-out infinite;
+}
+
+@keyframes scrollLine {
+  0% { top: -100%; }
+  60% { top: 100%; }
+  100% { top: 100%; }
+}
+
+/* ---------- About (v2, 2026-09-24) ---------- */
+/* Minimal, Apple-style scroll section. Same 4-column grid + gutters as the
+   hero. Copy in columns 1-2, portrait photo in columns 3-4 (right-aligned,
+   height-capped so it always fits a 16:9 screen). Scroll motion lives in
+   initAboutScroll() in main.js:
+     - .about-statement words brighten one by one, scrubbed to scroll
+     - .about-photo unclips from an inset + the image settles from 1.18x
+       to 1x as it enters (--clip / --ps), then drifts for parallax (--py)
+   Defaults below are the "finished" state, so with JS off or reduced
+   motion on, everything simply shows. */
+
+.about {
+  position: relative;
+  background: var(--c-bg);
+  padding: clamp(120px, 22vh, 220px) clamp(28px, 4vw, 56px) clamp(120px, 20vh, 200px);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(16px, 3vw, 40px);
+  align-items: center;
+}
+
+.about-copy {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 4.5vh, 48px);
+  min-width: 0;
+}
+
+.about-eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+}
+
+.about-statement {
+  margin: 0;
+  max-width: 20ch;
+  font-weight: 500;
+  font-size: clamp(30px, 3.4vw, 56px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+
+.scrub-word {
+  display: inline-block;
+  opacity: var(--w, 1);
+  will-change: opacity;
+}
+
+.about-body {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.6;
+  color: var(--c-muted);
+}
+
+.about-facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--c-line);
+  max-width: 560px;
+}
+
+.about-fact dt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+}
+
+.about-fact dd {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+
+.about-photo {
+  grid-column: 3 / 5;
+  justify-self: stretch;
+  /* Fills the full cols 3-4 width (flush to the text column's gutter);
+     4:5 portrait, but height capped so it still fits a 16:9 screen —
+     on wide screens that relaxes it slightly toward square. */
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 90vh;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.03);
+  clip-path: inset(var(--clip, 0%) calc(var(--clip, 0%) * 0.6));
+}
+
+.about-photo img {
+  /* Oversized (124% tall, -12% top) so the parallax drift (--py) never
+     exposes an empty edge. */
+  position: absolute;
+  left: 0;
+  top: -12%;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+  /* 65% (not top) shifts the photo up so the face sits near the box's
+     vertical center on wide desktop crops. */
+  object-position: center 65%;
+  display: block;
+  transform: translate3d(0, var(--py, 0%), 0) scale(var(--ps, 1));
+  will-change: transform;
+}
+
+/* ---------- Skills showcase ---------- */
+/* Ported from the "Section Portfolio" case-study cards on the Hanza
+   template (hanza-template.framer.website.har) — four full-height cards,
+   each with a scroll-parallax background image, remapped from client
+   case studies to Aaron's own four skills. The parallax mechanism copies
+   the template's actual technique 1:1: an overflow:hidden "clip" box at
+   the card's own size, containing an oversized (130%-tall, -15%-offset)
+   background layer that main.js translates on scroll — same shape as the
+   inline styles found on the template's real background-image divs, just
+   re-expressed as CSS custom properties instead of a literal CMS image.
+   The "View Work" button reuses .nav-cta wholesale (see that rule block
+   above) rather than a new component, so it inherits the same pill/badge
+   hover animation and the width-lock fix already applied there. */
+
+.skills-showcase {
+  background: var(--c-bg);
+}
+
+.skills-intro {
+  padding: clamp(80px, 14vh, 160px) clamp(28px, 4vw, 56px) clamp(40px, 6vh, 80px);
+}
+
+.skills-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+  margin-bottom: clamp(16px, 3vh, 28px);
+}
+
+.skills-heading {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--c-white);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  font-size: clamp(2.4rem, 7vw, 5.5rem);
+  margin: 0;
+}
+
+.skill-card {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  overflow: hidden;
+  background: var(--c-black);
+  border-top: 1px solid var(--c-line);
+}
+
+.skill-card-bg-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.skill-card-bg {
+  position: absolute;
+  top: -15%;
+  left: 0;
+  right: 0;
+  height: 130%;
+  will-change: transform;
+  background-size: cover;
+  background-position: center;
+}
+
+/* Each card's parallax layer + thumbnail share one source image (Aaron's own
+   gradiN files, dropped in the project root next to index.html). The old
+   radial-gradient per card is kept as a second background-image layer — if
+   an image file is ever missing/renamed, the browser just leaves that layer
+   blank and the matching mood-color gradient still shows through underneath,
+   so a card never goes fully empty.
+
+   Graphic card is the exception: its full-bleed section background
+   (.skill-card-bg) uses Aaron's own wide "graphic-design-cover.jpg" cover
+   shot, kept separate from .skill-card-thumb-bg below so the small
+   thumbnail (and its liquid-hover crossfade, which reads that same
+   thumb-bg image as its resting texture) still uses gradi1.webp untouched. */
+
+.skill-card--graphic .skill-card-bg {
+  background-image: url("../graphic-design-cover.jpg"), radial-gradient(circle at 30% 22%, #ff8a5c 0%, #4a1a10 42%, #0a0a0b 78%);
+}
+
+.skill-card--graphic .skill-card-thumb-bg {
+  background-image: url("../gradi1.webp"), radial-gradient(circle at 30% 22%, #ff8a5c 0%, #4a1a10 42%, #0a0a0b 78%);
+}
+
+.skill-card--web .skill-card-bg,
+.skill-card--web .skill-card-thumb-bg {
+  background-image: url("../gra2.webp"), radial-gradient(circle at 70% 28%, #5cd6ff 0%, #10303f 42%, #0a0a0b 78%);
+}
+
+.skill-card--brand .skill-card-bg,
+.skill-card--brand .skill-card-thumb-bg {
+  background-image: url("../gra3.jpg"), radial-gradient(circle at 38% 68%, #b876ff 0%, #2a1740 42%, #0a0a0b 78%);
+}
+
+.skill-card--video .skill-card-bg,
+.skill-card--video .skill-card-thumb-bg {
+  background-image: url("../gra4.jpg"), radial-gradient(circle at 58% 60%, #6cffa8 0%, #0f3324 42%, #0a0a0b 78%);
+}
+
+/* Overlay + noise values below are pulled exactly from the Hanza HAR's own
+   case-study card ("Image Wrapper" component): a flat rgba(0,0,0,0.2) tint
+   at z-index 3, and a tiled noise texture at 0.2 opacity / 128px tiles /
+   normal blend at z-index 2 (their source has no mix-blend-mode on it). */
+.skill-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.2);
+  z-index: 2;
+}
+
+.skill-card-grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  opacity: 0.2;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Their source card never needed a legibility scrim (short button + logo
+   only, no body copy over the image). Ours carries a paragraph of skill
+   copy, so this bottom-anchored scrim is an addition on top of the exact
+   0.2 flat overlay above -- purely so the text stays readable against the
+   provided placeholder images. Remove it if you'd rather match 1:1. */
+.skill-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0) 35%, rgba(10, 10, 11, 0.55) 78%, rgba(10, 10, 11, 0.8) 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.skill-card-inner {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(48px, 10vh, 140px);
+  /* Real card padding is 80px 64px at its largest (1600px) breakpoint,
+     scaling to 48px 40px at tablet and 40px 32px 32px at mobile -- pulled
+     directly from the HAR's .framer-jq5anf rules. padding-top gets extra
+     clearance on top of that so content clears our fixed nav bar. */
+  padding: clamp(40px, 6vw, 80px) clamp(32px, 5vw, 64px);
+  padding-top: clamp(100px, 16vh, 180px);
+}
+
+.skill-card-top {
+  display: flex;
+  align-items: center;
+  gap: clamp(24px, 5vw, 64px);
+}
+
+/* Index badge: exact source pattern is a 6x6px orange dot + 8px gap +
+   the number, all set in the same 12px Geist Mono / 500 / uppercase /
+   0 letter-spacing / rgba(255,255,255,0.6) as the meta labels below. */
+.skill-card-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.skill-card-index::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(236, 108, 54);
+  flex: none;
+}
+
+/* Source pairs label + value inline on one line ("Client   Goodwell"),
+   not stacked -- both set at 12px, label in muted mono, value in solid-
+   white Zalando Sans. Matched exactly here. */
+.skill-card-meta {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.meta-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.meta-value {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--c-white);
+}
+
+.skill-card-bottom {
+  display: grid;
+  grid-template-columns: minmax(180px, 300px) 1fr;
+  gap: clamp(24px, 4vw, 64px);
+  align-items: end;
+}
+
+.skill-card-thumb {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  border-radius: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.skill-card-thumb-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+/* WebGL liquid-dissolve hover canvas. Sits directly over .skill-card-thumb-bg
+   (same image, so there's no flash before the two textures finish loading)
+   and stays fully transparent -- and therefore invisible, letting the CSS
+   background show through untouched -- until JS confirms WebGL is usable
+   and both images are ready. cursor:pointer hints the whole card reacts to
+   hover, not just the button. */
+.liquid-hover-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.skill-card-cta.nav-cta {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  right: 12px;
+  width: auto;
+  z-index: 2;
+}
+
+.skill-card-copy h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--c-white);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-size: clamp(2rem, 5vw, 3.75rem);
+  margin: 0 0 clamp(14px, 2vh, 22px);
+}
+
+.skill-card-copy p {
+  max-width: 46ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 clamp(16px, 2.5vh, 24px);
+}
+
+.skill-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.skill-card-tags span {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-white);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  padding: 6px 12px;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 980px) {
+  /* A fixed left rail has nowhere to sit once the layout collapses to
+     narrower columns below -- hide it rather than let it overlap content.
+     Bring back the "AARON HOWARD" wordmark in its place (see .nav-mark)
+     so the top-left corner isn't left empty. */
+  .toc-nav { display: none; }
+  .nav-mark { display: inline; }
+
+  .hero-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-excerpt { grid-column: 1 / 3; }
+  .hero-skills { grid-column: 1 / 3; }
+  .hero-title { grid-column: 1 / 3; font-size: clamp(2.6rem, 11vw, 6rem); }
+
+  /* About: 2-col, copy left / photo right, still side by side */
+  .about-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-copy { grid-column: 1 / 2; }
+  .about-photo { grid-column: 2 / 3; width: 100%; }
+  .about-facts { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+
+
+  .skill-card-bottom { grid-template-columns: 220px 1fr; }
+}
+
+@media (max-width: 780px) {
+  .hero-nav { grid-template-columns: auto 1fr auto; }
+  .nav-center { display: none; }
+  .nav-mark { font-size: 12px; }
+
+  .hero-columns { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+  .hero-excerpt { grid-column: 1 / 2; grid-row: 1; margin-bottom: 0; }
+  .hero-skills { grid-column: 1 / 2; grid-row: 2; grid-template-columns: minmax(0, 1fr); row-gap: 0; margin-bottom: 0; }
+  .hero-skills li { justify-content: flex-start; }
+  .hero-title { grid-column: 1 / 2; grid-row: 3; }
+  /* Phones: stack the name, "Aaron" over "Howard", so it can be much
+     bigger (fitHeroTitle() fits the widest word to the full width). */
+  .hero-title .hero-word { display: block; }
+
+  /* About: stacked. Photo stays 4:5 portrait (never goes landscape). */
+  .about { padding-top: clamp(96px, 16vh, 140px); padding-bottom: clamp(96px, 16vh, 140px); }
+  .about-grid { grid-template-columns: minmax(0, 1fr); row-gap: 56px; }
+  .about-copy { grid-column: 1 / 2; }
+  .about-statement { max-width: none; font-size: clamp(28px, 8.4vw, 40px); }
+  .about-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .about-fact dd { font-size: 13px; }
+  .about-photo { grid-column: 1 / 2; justify-self: stretch; width: 100%; max-width: 480px; }
+
+  .hero-bottom-row { flex-direction: column; align-items: flex-start; gap: 16px; }
+
+
+  .skill-card { min-height: auto; }
+  .skill-card-inner { min-height: 100svh; gap: 40px; }
+  .skill-card-top { flex-wrap: wrap; gap: 16px 32px; }
+  .skill-card-bottom { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .skill-card-thumb { aspect-ratio: 16 / 10; max-width: 320px; }
+  .skill-card-copy p { max-width: none; }
+}
+
+/* ============================================
+   Work / Project gallery pages (graphic-design.html, and the web/brand/
+   photo-video pages to follow) -- one page per skill, linked from that
+   skill card's "View Work" button on the home page.
+
+   Base: the free "Gallery Grid" component on the Framer marketplace
+   (filterable masonry grid + lightbox, by Tamás Péter --
+   framer.com/marketplace/components/gallery-grid/). Its structure is
+   what's reused here -- a multi-column masonry grid of image cards with
+   a caption revealed on hover -- restyled into this site's own system
+   (dark bg, Zalando Sans / Geist Mono, uppercase mono labels, the same
+   --ease-out easing and .reveal fade-up used everywhere else) rather
+   than copied 1:1, and with no top nav bar at all per Aaron's request
+   -- just a small back link, styled like the side TOC nav's own links
+   rather than a full nav bar.
+
+   The lightbox itself isn't built yet -- that's the next step. Each
+   .gallery-item already carries a data-gallery-images attribute (a
+   pipe-separated list of image paths for that project) so the lightbox
+   can just read off of it when it's wired up, instead of the markup
+   needing to change again.
+   ============================================ */
+
+.gallery-back {
+  position: fixed;
+  left: clamp(20px, 4vw, 56px);
+  top: clamp(20px, 4vh, 40px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  color: var(--c-muted);
+  text-decoration: none;
+  transition: color 0.35s var(--ease-out);
+}
+
+.gallery-back:hover, .gallery-back:focus-visible { color: var(--c-white); }
+
+.gallery-back-arrow {
+  display: inline-flex;
+  transform: rotate(180deg);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.gallery-back:hover .gallery-back-arrow { transform: rotate(180deg) translateX(3px); }
+
+.gallery-page {
+  position: relative;
+  min-height: 100svh;
+  background: var(--c-bg);
+  padding: clamp(96px, 18vh, 176px) clamp(28px, 4vw, 56px) clamp(80px, 10vh, 120px);
+}
+
+/* Fills just the empty space above the eyebrow/title (the page's own
+   top padding, matched exactly below) with the same hero-bg.mp4 used on
+   the home page, so this doesn't make the header any taller than it
+   already is -- .gallery-hero-fade fades it out to the flat --c-bg
+   color by the bottom of that space, before .gallery-head starts, so
+   there's no overlap to worry about for text legibility or stacking. */
+.gallery-hero-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(96px, 18vh, 176px); /* matches .gallery-page's padding-top */
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.gallery-hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gallery-hero-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, var(--c-bg) 100%);
+}
+
+.gallery-head {
+  margin-bottom: clamp(40px, 6vh, 64px);
+  max-width: 60ch;
+}
+
+.gallery-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+  margin-bottom: clamp(14px, 2vh, 20px);
+}
+
+.gallery-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(36px, 6vw, 64px);
+  line-height: 1.02;
+  letter-spacing: -1.5px;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+
+.gallery-subtitle {
+  margin-top: 14px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-muted);
+  max-width: 46ch;
+}
+
+/* Masonry via CSS columns -- matches the source component's approach.
+   Each item just needs `break-inside: avoid` so a card is never split
+   across two columns. */
+.gallery-grid {
+  columns: 3 280px;
+  column-gap: 20px;
+}
+
+.gallery-item {
+  /* Cards are <button>s (they open the lightbox, they don't navigate),
+     so this resets it back to looking like the plain block it was as
+     an <a> before. */
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin-bottom: 20px;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  position: relative;
+  break-inside: avoid;
+  overflow: hidden;
+  background: var(--c-black);
+}
+
+.gallery-item-media {
+  position: relative;
+  overflow: hidden;
+}
+
+.gallery-item-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.7s var(--ease-out);
+}
+
+.gallery-item:hover .gallery-item-media img,
+.gallery-item:focus-visible .gallery-item-media img {
+  transform: scale(1.045);
+}
+
+/* Caption overlay -- hidden until hover/focus, same gradient-scrim +
+   fade-up treatment as the skill cards' own hover states elsewhere on
+   the site. */
+.gallery-item-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 18px 16px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out);
+}
+
+.gallery-item:hover .gallery-item-caption,
+.gallery-item:focus-visible .gallery-item-caption {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.gallery-item-title {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--c-white);
+}
+
+.gallery-item-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-muted);
+}
+
+@media (max-width: 980px) {
+  .gallery-grid { columns: 2 220px; }
+}
+
+@media (max-width: 640px) {
+  .gallery-grid { columns: 1; }
+  .gallery-back { top: 18px; left: 20px; }
+}
+
+/* ---------- Project lightbox ---------- */
+/* Opens on a grid card click (see js/gallery.js -- content is populated
+   from the same window.PROJECTS object the card itself was rendered
+   from). A second, smaller masonry-style grid inside the panel shows
+   every image for that project -- including ones never shown on the
+   main gallery grid, e.g. Whiteout's other two mockup shots -- plus the
+   project's title, excerpt, and skill category above it. */
+
+body.lightbox-open { overflow: hidden; }
+
+.project-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out), visibility 0s linear 0.35s;
+}
+
+.project-lightbox.is-open {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.35s var(--ease-out), visibility 0s linear 0s;
+}
+
+.project-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 6, 7, 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.project-lightbox-panel {
+  position: relative;
+  width: min(920px, calc(100vw - 40px));
+  max-height: calc(100vh - 80px);
+  margin: clamp(40px, 8vh, 96px) 20px;
+  overflow-y: auto;
+  background: var(--c-bg);
+  padding: clamp(28px, 5vw, 56px);
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.project-lightbox.is-open .project-lightbox-panel {
+  transform: translateY(0) scale(1);
+}
+
+.project-lightbox-panel:focus { outline: none; }
+
+.project-lightbox-close {
+  position: absolute;
+  top: clamp(16px, 3vw, 28px);
+  right: clamp(16px, 3vw, 28px);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--c-white);
+  cursor: pointer;
+  transition: background-color 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.project-lightbox-close:hover, .project-lightbox-close:focus-visible {
+  background: var(--c-black);
+  transform: rotate(90deg);
+}
+
+.project-lightbox-head {
+  max-width: 56ch;
+  margin-bottom: clamp(28px, 4vh, 40px);
+  padding-right: 48px; /* clears the close button on narrow widths */
+}
+
+.project-lightbox-eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-orange);
+  margin-bottom: 12px;
+}
+
+.project-lightbox-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  color: var(--c-white);
+  margin: 0 0 14px;
+}
+
+.project-lightbox-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--c-muted);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 4px 10px;
+  margin-bottom: 14px;
+}
+
+.project-lightbox-badge[hidden] {
+  display: none;
+}
+
+.project-lightbox-excerpt {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--c-muted);
+}
+
+.project-lightbox-grid {
+  columns: 2 260px;
+  column-gap: 16px;
+}
+
+.project-lightbox-grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 16px;
+  break-inside: avoid;
+}
+
+@media (max-width: 640px) {
+  .project-lightbox-panel { margin: 20px 12px; padding: 24px 20px; max-height: calc(100vh - 40px); }
+  .project-lightbox-grid { columns: 1; }
+}
+
+
+/* ============================================
+   Graphic Design work section
+   Header: small index label in the left third, "Graphic Design" title
+   across the right two-thirds (same thirds + gutters as the hero, so it
+   lines up with the hero name above). Below: uncropped images fitted
+   into flush columns of varying width, built by js/work.js. Clicking a tile
+   opens the dark lightbox. Square corners / no borders, matching the
+   rest of the site.
+   ============================================ */
+
+.work {
+  --work-pad-x: clamp(28px, 4vw, 56px);
+  position: relative;
+  background: var(--c-bg);
+  padding: clamp(80px, 14vh, 160px) var(--work-pad-x) clamp(96px, 16vh, 180px);
+  overflow-x: clip;
+}
+
+.work-head {
+  --grid-line: rgba(255, 255, 255, 0.2);
+  --line-ext: clamp(56px, 10vh, 120px); /* how far the side lines run past */
+  --head-pad-y: clamp(20px, 3vh, 36px);
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  padding: var(--head-pad-y) 0;
+  /* room below for the side lines to finish fading before the grid */
+  margin-bottom: calc(var(--line-ext) + clamp(24px, 3vh, 40px));
+}
+
+/* Frame lines around the title band, faint and fading out at their ends:
+   ::before = top + bottom rules, full viewport width, fading toward the
+   left/right screen edges. The vertical rules hug the "Graphic Design"
+   word itself (.work-title::after below), running a little past the
+   band and fading out above/below. */
+.work-head::before,
+.work-title::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.work-head::before {
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--work-pad-x));
+  right: calc(-1 * var(--work-pad-x));
+  background:
+    linear-gradient(var(--grid-line), var(--grid-line)) top / 100% 1px no-repeat,
+    linear-gradient(var(--grid-line), var(--grid-line)) bottom / 100% 1px no-repeat;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+}
+
+.work-title::after {
+  top: calc(-1 * (var(--head-pad-y) + var(--line-ext)));
+  bottom: calc(-1 * (var(--head-pad-y) + var(--line-ext)));
+  left: 0;
+  right: 0;
+  background:
+    linear-gradient(var(--grid-line), var(--grid-line)) left / 1px 100% no-repeat,
+    linear-gradient(var(--grid-line), var(--grid-line)) right / 1px 100% no-repeat;
+  /* solid through the title band, fading out over the extensions */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 var(--line-ext), #000 calc(100% - var(--line-ext)), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 var(--line-ext), #000 calc(100% - var(--line-ext)), transparent);
+}
+
+.work-eyebrow {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+  padding-bottom: 0.6em;
+}
+
+/* Right-justified, one line (stacks on phones — see the 780px rule) */
+.work-title {
+  position: relative;
+  padding: 0 0.12em; /* breathing room between the word and its side lines */
+  margin: 0 0 0 auto;
+  font-weight: 500;
+  font-size: clamp(44px, 7.4vw, 140px);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--c-white);
+}
+
+/* ---------- Uncropped fitted columns ---------- */
+/* Built by layout() in js/work.js: the images are split into columns
+   and JS gives each column its own width so every column ends at the
+   same height. Tiles keep each image's real shape (--tile-ratio =
+   height / width), so nothing is cropped. */
+
+.work-grid {
+  --work-gap: clamp(8px, 0.9vw, 14px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--work-gap);
+}
+
+/* One full-width block per GD_BLOCKS entry */
+.work-block {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--work-gap);
+}
+
+/* "row" blocks, and every block on phones */
+.work-block.is-rows { flex-direction: column; }
+.work-row { display: flex; gap: var(--work-gap); }
+.work-row .work-tile { flex: 0 0 auto; }
+
+.work-col {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--work-gap);
+}
+
+.work-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / var(--tile-ratio, 1);
+  padding: 0;
+  border: 0;
+  margin: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: zoom-in;
+  font: inherit;
+  color: inherit;
+}
+
+.work-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1.001);
+  transition: transform 1.1s var(--ease-out), filter 0.6s var(--ease-out);
+}
+
+.work-tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0) 45%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-out);
+  pointer-events: none;
+}
+
+.work-tile-caption {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  text-align: left;
+  color: var(--c-white);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
+}
+
+.work-tile-caption span + span { color: var(--c-muted); }
+
+.work-tile:hover img,
+.work-tile:focus-visible img { transform: scale(1.04); }
+.work-tile:hover::after,
+.work-tile:focus-visible::after { opacity: 1; }
+.work-tile:hover .work-tile-caption,
+.work-tile:focus-visible .work-tile-caption { opacity: 1; transform: translateY(0); }
+.work-tile:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; }
+
+/* ---------- Lightbox ("dark box") ---------- */
+
+html.lightbox-open { overflow: hidden; }
+
+.work-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 48px);
+}
+
+.work-lightbox[hidden] { display: none; }
+
+.work-lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 4, 5, 0.82);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transition: opacity 0.35s var(--ease-out);
+  cursor: zoom-out;
+}
+
+.work-lightbox-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(1400px, 100%);
+  max-height: 100%;
+  background: var(--c-black);
+  outline: none;
+  opacity: 0;
+  transform: translateY(16px) scale(0.97);
+  transition: opacity 0.35s var(--ease-out), transform 0.5s var(--ease-out);
+}
+
+.work-lightbox.is-open .work-lightbox-backdrop { opacity: 1; }
+.work-lightbox.is-open .work-lightbox-panel { opacity: 1; transform: none; }
+
+.work-lightbox-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 2vw, 28px) clamp(12px, 2vw, 28px) 0;
+}
+
+.work-lightbox-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 2 * clamp(16px, 3vw, 48px) - 72px - clamp(12px, 2vw, 28px));
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.work-lightbox-stage img.is-loaded { opacity: 1; }
+
+.work-lightbox-bar {
+  flex: 0 0 72px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 clamp(12px, 2vw, 28px);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+
+.work-lightbox-meta { display: flex; gap: 14px; min-width: 0; }
+.work-lightbox-title { color: var(--c-white); }
+.work-lightbox-tag { color: var(--c-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.work-lightbox-count { color: var(--c-muted); }
+
+.work-lightbox-controls { display: flex; justify-content: flex-end; gap: 6px; }
+
+.work-lightbox-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--c-white);
+  cursor: pointer;
+  transition: background 0.3s var(--ease-out), color 0.3s var(--ease-out);
+}
+
+.work-lightbox-btn:hover,
+.work-lightbox-btn:focus-visible { background: var(--c-white); color: var(--c-black); outline: none; }
+
+@media (max-width: 780px) {
+  .work-head { flex-direction: column; align-items: stretch; gap: 16px; }
+  .work-title { font-size: clamp(40px, 15vw, 96px); white-space: normal; margin: 0; align-self: flex-end; width: fit-content; }
+  .work-title span { display: block; }
+  /* Tiles are too small on phones for captions; tap opens the lightbox,
+     which shows the project name. */
+  .work-tile-caption, .work-tile::after { display: none; }
+  .work-grid { --work-gap: 6px; }
+  .work-lightbox-bar { grid-template-columns: 1fr auto; }
+  .work-lightbox-count { display: none; }
+  .work-lightbox-tag { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-tile img, .work-lightbox-panel, .work-lightbox-backdrop { transition: none; }
+}
+
+
+/* ---------- Contact (added 2026-11-26 for launch) ---------- */
+.contact {
+  position: relative;
+  background: var(--c-bg);
+  padding: clamp(100px, 18vh, 200px) clamp(28px, 4vw, 56px) 40px;
+  border-top: 1px solid var(--c-line);
+}
+.contact-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(24px, 4vh, 40px);
+}
+.contact-eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+}
+.contact-title {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(44px, 7.4vw, 140px);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+.contact-body {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.6;
+  color: var(--c-muted);
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(24px, 5vw, 80px);
+  row-gap: 56px;
+  align-items: end;
+}
+.contact-cta, .contact-submit { text-decoration: none; border: 0; cursor: pointer; font: inherit; }
+.contact-status {
+  min-height: 1.2em;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-muted);
+}
+.contact-email { color: var(--c-white); text-decoration: underline; text-underline-offset: 3px; }
+/* Contact buttons keep their label visible on hover (the shared .nav-cta
+   hover collapses it), since the label carries feedback like "Copied". */
+.contact-cta .nav-cta-label, .contact-submit .nav-cta-label { max-width: none; }
+.contact-cta:hover, .contact-cta:focus-visible,
+.contact-submit:hover, .contact-submit:focus-visible { padding: 6px 6px 6px 12px; }
+.contact-cta:hover .nav-cta-label, .contact-cta:focus-visible .nav-cta-label,
+.contact-submit:hover .nav-cta-label, .contact-submit:focus-visible .nav-cta-label {
+  max-width: none; margin-right: 16px; opacity: 1;
+}
+.contact-form { display: flex; flex-direction: column; gap: 22px; width: 100%; }
+.contact-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.contact-field { display: flex; flex-direction: column; gap: 8px; }
+.contact-field span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+}
+.contact-field input,
+.contact-field textarea {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--c-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-white);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  resize: vertical;
+  transition: border-color 0.3s var(--ease-out);
+}
+.contact-field input:focus,
+.contact-field textarea:focus { outline: none; border-bottom-color: var(--c-white); }
+.contact-submit { align-self: flex-start; }
+@media (max-width: 780px) {
+  .contact-grid { grid-template-columns: 1fr; }
+}
+.site-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(100px, 16vh, 180px);
+  padding-top: 20px;
+  border-top: 1px solid var(--c-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+}
+@media (max-width: 640px) {
+  .contact-cta .nav-cta-label { font-size: 13px; margin-right: 10px; }
+}

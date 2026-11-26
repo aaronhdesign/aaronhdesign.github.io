@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aaron Howard — Graphic, Web, Brand &amp; Photo / Video</title>
+<meta name="description" content="Aaron Howard — graphic design, web design, brand identity, and photo/video.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Zalando+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="hero" id="hero">
+
+  <div class="hero-bg-wrap">
+    <video class="hero-bg-video" autoplay muted loop playsinline preload="auto">
+      <source src="assets/hero-bg.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-grain" aria-hidden="true"></div>
+  </div>
+
+  <nav class="hero-nav">
+    <div class="nav-cluster nav-left">
+    </div>
+
+    <div class="nav-cluster nav-center">
+    </div>
+
+    <a class="nav-cta reveal" data-reveal href="#contact">
+      <span class="nav-cta-label">Get In Touch</span>
+      <span class="nav-cta-arrow" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M 10.653 7.875 L 0 7.875 L 0 6.125 L 10.653 6.125 L 5.753 1.225 L 7 0 L 14 7 L 7 14 L 5.753 12.775 Z" fill="currentColor"/>
+        </svg>
+      </span>
+    </a>
+  </nav>
+
+  <div class="hero-content">
+
+    <div class="hero-columns">
+      <ul class="hero-skills">
+        <li class="reveal" data-reveal><span class="skill-index">/01</span><h6>Graphic Design</h6></li>
+        <li class="reveal" data-reveal><span class="skill-index">/02</span><h6>Web Design</h6></li>
+        <li class="reveal" data-reveal><span class="skill-index">/03</span><h6>Brand Identity</h6></li>
+        <li class="reveal" data-reveal><span class="skill-index">/04</span><h6>Photo / Video</h6></li>
+      </ul>
+
+      <h1 class="hero-title" id="hero-title" aria-label="Aaron Howard">
+        <span class="hero-title-line">Aaron Howard</span>
+      </h1>
+    </div>
+
+    <div class="hero-bottom-row">
+    </div>
+
+  </div>
+
+</header>
+
+<section class="about" id="about">
+  <div class="about-grid">
+
+    <div class="about-copy">
+      <span class="about-eyebrow reveal" data-reveal-scroll>/ About</span>
+
+      <!-- Scroll-scrubbed statement: main.js splits this into words and
+           brightens them one by one as the section scrolls through view. -->
+      <p class="about-statement" data-scrub-words>
+        I'm Aaron &mdash; a designer building brands, websites, and video that feel as considered as they look.
+      </p>
+
+      <p class="about-body reveal" data-reveal-scroll>
+        I've designed logos and brand identities for clients since 2019. Today I'm a
+        graphic designer at Springbolt Group, building websites in Webflow and
+        WordPress, email campaigns, and video for client brands. I'm also co-founder
+        of Far Shore Works, an independent studio making AI-powered games and apps.
+      </p>
+
+      <dl class="about-facts">
+        <div class="about-fact reveal" data-reveal-scroll style="--reveal-delay: 0s">
+          <dt>Based In</dt>
+          <dd>League City, TX</dd>
+        </div>
+        <div class="about-fact reveal" data-reveal-scroll style="--reveal-delay: 0.08s">
+          <dt>Experience</dt>
+          <dd>7+ Years</dd>
+        </div>
+        <div class="about-fact reveal" data-reveal-scroll style="--reveal-delay: 0.16s">
+          <dt>Currently</dt>
+          <dd>Open to Work</dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Parallax photo box. Always 4:5 portrait, desktop and mobile.
+         main.js drives --clip / --ps (reveal on entry) and --py (parallax). -->
+    <figure class="about-photo" data-about-photo>
+      <img src="profile.jpg" alt="Portrait of Aaron Howard" loading="lazy">
+    </figure>
+
+  </div>
+</section>
+
+<!-- Graphic Design work. Tiles + lightbox are built by js/work.js
+     (edit the GD_WORK list there to add or change images). -->
+<section class="work" id="work">
+  <div class="work-head">
+    <span class="work-eyebrow reveal" data-reveal-scroll>/01 &mdash; Work</span>
+    <h2 class="work-title reveal" data-reveal-scroll><span>Graphic</span> <span>Design</span></h2>
+  </div>
+  <div class="work-grid" id="work-grid"></div>
+</section>
+
+
+<section class="contact" id="contact">
+  <div class="contact-grid">
+    <div class="contact-inner">
+      <span class="contact-eyebrow reveal" data-reveal-scroll>/02 &mdash; Contact</span>
+      <h2 class="contact-title reveal" data-reveal-scroll>Let's work<br>together.</h2>
+      <p class="contact-body reveal" data-reveal-scroll>Open to full-time roles, remote or Houston area, and freelance brand and web projects. Send a message here, or reach me directly at <a class="contact-email" href="mailto:aaronjhoward3@gmail.com">aaronjhoward3@gmail.com</a>.</p>
+      <button type="button" class="nav-cta contact-cta reveal" data-reveal-scroll data-copy-email="aaronjhoward3@gmail.com">
+        <span class="nav-cta-label" data-copy-label>Copy my email</span>
+        <span class="nav-cta-arrow" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="12" height="12"/><path d="M5 15H3V3h12v2"/></svg>
+        </span>
+      </button>
+      <span class="contact-status" data-copy-status role="status" aria-live="polite"></span>
+    </div>
+
+    <form class="contact-form reveal" data-reveal-scroll data-contact-form
+          action="https://formsubmit.co/aaronjhoward3@gmail.com" method="POST">
+      <input type="hidden" name="_subject" value="New message from your portfolio site">
+      <input type="hidden" name="_template" value="table">
+      <input type="text" name="_honey" class="contact-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="contact-field"><span>Name</span>
+        <input type="text" name="name" required autocomplete="name"></label>
+      <label class="contact-field"><span>Email</span>
+        <input type="email" name="email" required autocomplete="email"></label>
+      <label class="contact-field"><span>Message</span>
+        <textarea name="message" rows="5" required></textarea></label>
+      <button type="submit" class="nav-cta contact-submit">
+        <span class="nav-cta-label" data-submit-label>Send message</span>
+        <span class="nav-cta-arrow" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M 10.653 7.875 L 0 7.875 L 0 6.125 L 10.653 6.125 L 5.753 1.225 L 7 0 L 14 7 L 7 14 L 5.753 12.775 Z" fill="currentColor"/></svg>
+        </span>
+      </button>
+      <p class="contact-status" data-form-status role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <footer class="site-footer">
+    <span>&copy; 2026 Aaron Howard</span>
+    <span>League City, TX</span>
+  </footer>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+<script src="js/work.js"></script>
+<script src="js/main.js"></script>
+<script src="js/contact.js"></script>
+</body>
+</html>
