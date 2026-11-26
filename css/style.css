@@ -1867,3 +1867,8 @@ html.lightbox-open { overflow: hidden; }
 @media (max-width: 640px) {
   .contact-cta .nav-cta-label { font-size: 13px; margin-right: 10px; }
 }
+
+/* Résumé download button in the About section (reuses .nav-cta) */
+.about-cta { align-self: flex-start; text-decoration: none; }
+.about-cta:hover .nav-cta-arrow svg,
+.about-cta:focus-visible .nav-cta-arrow svg { transform: scale(1.2857); }
