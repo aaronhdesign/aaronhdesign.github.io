@@ -1872,3 +1872,73 @@ html.lightbox-open { overflow: hidden; }
 .about-cta { align-self: flex-start; text-decoration: none; }
 .about-cta:hover .nav-cta-arrow svg,
 .about-cta:focus-visible .nav-cta-arrow svg { transform: scale(1.2857); }
+
+
+/* ---------- Web Design (added 2026-11-26) ---------- */
+/* Reuses .work / .work-head for the heading band; the project shows the
+   live site inside a minimal black-and-white browser frame. */
+.web { padding-top: clamp(40px, 8vh, 100px); }
+.web-project { display: flex; flex-direction: column; gap: 28px; }
+.web-browser {
+  border: 1px solid var(--c-line);
+  background: var(--c-black);
+}
+.web-browser-bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--c-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+.web-browser-dots { display: inline-flex; gap: 6px; }
+.web-browser-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--c-faint); }
+.web-browser-url { justify-self: center; color: var(--c-muted); text-transform: none; letter-spacing: 0; }
+.web-browser-open { color: var(--c-white); text-decoration: none; }
+.web-browser-open:hover, .web-browser-open:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.web-browser-view { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.web-browser-view iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.web-project-info {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(16px, 3vw, 40px);
+  row-gap: 8px;
+  align-items: baseline;
+}
+.web-project-name {
+  grid-column: 1 / 3;
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(24px, 2.2vw, 36px);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--c-white);
+}
+.web-project-meta {
+  grid-column: 3 / 5;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  color: var(--c-faint);
+}
+.web-project-desc {
+  grid-column: 3 / 5;
+  margin: 0;
+  max-width: 52ch;
+  font-size: clamp(15px, 1.05vw, 17px);
+  line-height: 1.6;
+  color: var(--c-muted);
+}
+@media (max-width: 780px) {
+  .web-browser-view { aspect-ratio: 3 / 4; }
+  .web-project-info { grid-template-columns: 1fr; }
+  .web-project-name, .web-project-meta, .web-project-desc { grid-column: 1; }
+  .web-browser-url { display: none; }
+  .web-browser-bar { grid-template-columns: auto auto; justify-content: space-between; }
+}
